@@ -25,7 +25,7 @@ Se você utilizar este fluxo de análise ou adaptar os scripts em sua pesquisa, 
 
 > LIMA, Franciel. **Análise Epidemiológica do Risco de Diabetes Tipo 2 (Escore FINDRISC)**. GitHub, 2026. Disponível em: https://github.com.
 
-> 📊 **Relatório Visual Interativo:** (ciel-silva-fsl.github.io/Lima2023Franciel/FINDRISC.html)
+## 📊 **Relatório Visual Interativo:** (ciel-silva-fsl.github.io/Lima2023Franciel/FINDRISC.html)
 
 ---
 
