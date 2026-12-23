@@ -3,6 +3,9 @@
 ## 📋 Sobre o Projeto
 Este repositório contém o código-fonte em R Markdown e o relatório analítico referentes a um estudo transversal para avaliação do risco de desenvolvimento de Diabetes Mellitus tipo 2 (DM2) a partir do escore **FINDRISC** (*Finnish Diabetes Risk Score*), em uma amostra de **169 participantes**.
 
+## 📋 Sobre o dados
+Os dados para as análises seguintes foram gerado usando inteligência artificial para aplicação de fins didáticos, não deve ser interpretados como verdadeiros a não ser para fiz de treinamentos. 
+
 * **Desfecho Principal (`FINDRISC_elevado`):** Escore FINDRISC dicotomizado em **Baixo/Moderado** (`< 15 pontos`, n = 64) e **Alto/Muito alto** (`≥ 15 pontos`, n = 105).
 
 ## 🔬 Fluxo de Análise Estatística
