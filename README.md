@@ -27,7 +27,7 @@ Se você utilizar este fluxo de análise ou adaptar os scripts em sua pesquisa, 
 
 ## 📊 **Relatório Visual Interativo:
 
-> ** [https://github/ciel-silva-fsl.github.io/Lima2023Franciel/FINDRISC.html](https://github.com/Ciel-Silva-FSL/Lima2023Franciel)
+> https://ciel-silva-fsl.github.io/Lima2023Franciel/FINDRISC.html
 
 ## 👤 Autor
 * **Franciel Lima** — GitHub: [@Ciel-Silva-FSL](https://github.com)
