@@ -1,0 +1,202 @@
+---
+title: "Analise FINDRISC"
+author: "Franciel da Silva Lima"
+date: "`r format(Sys.Date(), '%d/%m/%Y')`"
+
+output:
+  html_document:
+    theme: readable
+    toc: true
+    toc_depth: 2
+    df_print: paged
+---
+
+# 1. Carregar pacotes
+```{r,warning=FALSE,message=FALSE}
+#install.packages("broom")
+library(readr)
+library(dplyr)
+library(janitor)
+library(gtsummary)
+library(epiDisplay)
+library(sandwich)
+library(lmtest)
+library(broom)
+library(ggplot2)
+library(scales)
+library(kableExtra)
+library(forcats)
+#install.packages("kableExtra")
+
+```
+
+# 2. Base de dados
+```{r}
+banco <- read.csv(
+  "C:/Users/franc/OneDrive/Área de Trabalho/QGIS/banco_exemplo_findrisc.csv")
+```
+
+# 3. Exploração inicial
+```{r}
+glimpse(banco)
+```
+
+# 4. Criar variável de desfecho
+```{r}
+banco <- banco |>
+  mutate(
+    FINDRISC_elevado = case_when(
+      findrisc_pontos >= 15 ~ 1,
+      TRUE ~ 0),
+    FINDRISC_elevado = factor(
+      FINDRISC_elevado,
+      levels = c(0, 1),
+      labels = c("Baixo/Moderado", "Alto/Muito alto")))
+```
+
+# 5. Ajustar variáveis categóricas
+```{r}
+banco <- banco |>
+  mutate(
+    sexo = as.factor(sexo),
+    atividade_fisica_30min = as.factor(atividade_fisica_30min),
+    consumo_frutas_verduras = as.factor(consumo_frutas_verduras),
+    uso_antihipertensivo = as.factor(uso_antihipertensivo),
+    historico_hiperglicemia = as.factor(historico_hiperglicemia),
+    historico_familiar_dm2 = as.factor(historico_familiar_dm2))
+```
+
+
+# 6. Tabela descritiva
+```{r}
+tabela_caracterizacao <- banco |>
+  dplyr::select(
+    idade, sexo, imc, circunferencia_abdominal_cm,
+    atividade_fisica_30min, consumo_frutas_verduras,
+    uso_antihipertensivo, historico_hiperglicemia,
+    historico_familiar_dm2, FINDRISC_elevado
+  ) |>
+  tbl_summary(
+    by = FINDRISC_elevado,
+    statistic = list(
+      all_categorical() ~ "{n} ({p}%)",
+      all_continuous() ~ "{mean} ({sd})"
+    )
+  ) |>
+  add_n() |>
+  add_p() |>
+  as_kable_extra() |>
+  kableExtra::kable_styling(
+    latex_options = "scale_down"
+  )
+
+tabela_caracterizacao
+```
+
+# 7. Testes bivariados
+```{r}
+chisq.test(table(banco$sexo, banco$FINDRISC_elevado))
+chisq.test(table(banco$atividade_fisica_30min, banco$FINDRISC_elevado))
+chisq.test(table(banco$uso_antihipertensivo, banco$FINDRISC_elevado))
+```
+
+# 8. Regressão de Poisson
+```{r}
+banco$FINDRISC_elevado_num <- as.numeric(banco$FINDRISC_elevado) - 1
+
+modelo_poisson <- glm(
+  FINDRISC_elevado_num ~
+    sexo +
+    imc +
+    circunferencia_abdominal_cm +
+    atividade_fisica_30min +
+    uso_antihipertensivo +
+    historico_hiperglicemia +
+    historico_familiar_dm2,
+  family = poisson(link = "log"),
+  data = banco)
+summary(modelo_poisson)
+```
+
+# 9. Variância robusta
+```{r}
+rob_vcov <- vcovHC(modelo_poisson, type = "HC0")
+resultado_robusto <- coeftest(modelo_poisson, vcov = rob_vcov)
+
+resultado_robusto
+```
+
+# 10. Razão de Prevalência (RP)
+```{r}
+coef <- coef(modelo_poisson)
+robust_se <- sqrt(diag(rob_vcov))
+
+RP <- exp(coef)
+IC_inf <- exp(coef - 1.96 * robust_se)
+IC_sup <- exp(coef + 1.96 * robust_se)
+
+tabela_rp <- tibble::tibble(
+  Variavel = names(RP),
+  RP = round(RP, 2),
+  IC95_inf = round(IC_inf, 2),
+  IC95_sup = round(IC_sup, 2),
+  p_valor = round(resultado_robusto[, 4], 3)
+) |>
+  arrange(desc(RP))
+
+tabela_rp
+```
+
+# 11. Gráficos Descritivos
+```{r}
+ggplot(banco, aes(x = FINDRISC_elevado, y = imc, fill = FINDRISC_elevado)) +
+  geom_boxplot() +
+  scale_fill_manual(values = c("#7a7974", "#01696f")) +
+  theme_minimal()
+
+ggplot(banco, aes(x = atividade_fisica_30min, fill = FINDRISC_elevado)) +
+  geom_bar(position = "fill") +
+  scale_y_continuous(labels = percent_format()) +
+  scale_fill_manual(values = c("#7a7974", "#01696f")) +
+  theme_minimal()
+
+ggplot(banco, aes(x = sexo, fill = FINDRISC_elevado)) +
+  geom_bar(position = "fill") +
+  scale_y_continuous(labels = percent_format()) +
+  scale_fill_manual(values = c("#7a7974", "#01696f")) +
+  theme_minimal()
+
+ggplot(banco, aes(x = uso_antihipertensivo, fill = FINDRISC_elevado)) +
+  geom_bar(position = "fill") +
+  scale_y_continuous(labels = percent_format()) +
+  scale_fill_manual(values = c("#7a7974", "#01696f")) +
+  theme_minimal()
+
+```
+
+# 12. Forest plot
+```{r,warning=FALSE,message=FALSE}
+resultado_poisson <- data.frame(
+  term = rownames(resultado_robusto),
+  estimate = resultado_robusto[,1],
+  std.error = resultado_robusto[,2],
+  p.value = resultado_robusto[,4]
+) |>
+  mutate(
+    RP = exp(estimate),
+    conf.low = exp(estimate - 1.96 * std.error),
+    conf.high = exp(estimate + 1.96 * std.error)
+  ) |>
+  filter(term != "(Intercept)")
+
+ggplot(resultado_poisson, aes(x = RP, y = reorder(term, RP))) +
+  geom_vline(xintercept = 1, linetype = "dashed") +
+  geom_point(size = 3, color = "#01696f") +
+  geom_errorbarh(aes(xmin = conf.low, xmax = conf.high), height = 0.2) +
+  scale_x_log10() +
+  labs(x = "Razão de Prevalência (RP)", y = NULL) +
+  theme_bw()
+```
+
+
+
