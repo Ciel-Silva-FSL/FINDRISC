@@ -23,7 +23,7 @@ O script (`FINDRISC.Rmd`) executa todas as etapas da análise epidemiológica de
 ## 📝 Como Citar este Trabalho
 Se você utilizar este fluxo de análise ou adaptar os scripts em sua pesquisa, utilize a citação abaixo:
 
-> LIMA, Franciel. **Análise Epidemiológica do Risco de Diabetes Tipo 2 (Escore FINDRISC)**. GitHub, 2026. Disponível em: https://github.com.
+> LIMA, Franciel. **Análise Epidemiológica do Risco de Diabetes Tipo 2 (Escore FINDRISC)**. GitHub, 2026. Disponível em: > ** https://github.com/Ciel-Silva-FSL/Lima2023Franciel.
 
 ## 📊 **Relatório Visual Interativo:
 
