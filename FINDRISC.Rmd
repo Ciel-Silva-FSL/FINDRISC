@@ -9,6 +9,7 @@ output:
     toc: true
     toc_depth: 2
     df_print: paged
+    self_contained: true
 ---
 
 # 1. Carregar pacotes
